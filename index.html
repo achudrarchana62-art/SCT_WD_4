@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>To-Do List App</title>
+  <style>
+    body {
+      margin: 0;
+      min-height: 100vh;
+      display: grid;
+      place-items: center;
+      background: #0f172a;
+      font-family: system-ui, Arial, sans-serif;
+      color: #e5e7eb;
+    }
+    .app {
+      width: min(420px, 95vw);
+      background: #111827;
+      padding: 20px;
+      border-radius: 16px;
+      box-shadow: 0 20px 40px rgba(0,0,0,0.4);
+    }
+    h1 { text-align: center; margin-top: 0; }
+
+    .input-group {
+      display: grid;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    input, button {
+      padding: 10px;
+      border-radius: 10px;
+      border: none;
+      font-size: 0.95rem;
+    }
+
+    input {
+      background: #1f2937;
+      color: #e5e7eb;
+    }
+
+    button {
+      background: #22c55e;
+      color: #052e16;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .task {
+      background: #1f2937;
+      padding: 10px;
+      border-radius: 12px;
+      display: grid;
+      gap: 6px;
+      margin-bottom: 8px;
+    }
+
+    .task.done {
+      opacity: 0.6;
+      text-decoration: line-through;
+    }
+
+    .task-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .task small {
+      color: #9ca3af;
+    }
+
+    .actions button {
+      background: #2563eb;
+      color: #e5e7eb;
+      padding: 4px 8px;
+      font-size: 0.8rem;
+    }
+
+    .actions button.delete {
+      background: #ef4444;
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <h1> My To-Do List</h1>
+
+    <!-- Task input area -->
+    <div class="input-group">
+      <input id="taskText" type="text" placeholder="What do you need to do?" />
+      <input id="taskDate" type="datetime-local" />
+      <button onclick="addTask()">Add Task</button>
+    </div>
+
+    <!-- Task list -->
+    <div id="taskList"></div>
+  </div>
+
+  <script>
+    /* ===============================
+       SIMPLE & HUMAN FRIENDLY TO-DO
+       =============================== */
+
+    const taskList = document.getElementById('taskList');
+    const taskText = document.getElementById('taskText');
+    const taskDate = document.getElementById('taskDate');
+
+    // Our tasks live here
+    let tasks = [];
+
+    // Add a new task
+    function addTask() {
+      if (!taskText.value.trim()) return;
+
+      const task = {
+        id: Date.now(),
+        text: taskText.value,
+        date: taskDate.value,
+        completed: false
+      };
+
+      tasks.push(task);
+      taskText.value = '';
+      taskDate.value = '';
+
+      renderTasks();
+    }
+
+    // Toggle completed state
+    function toggleTask(id) {
+      const task = tasks.find(t => t.id === id);
+      task.completed = !task.completed;
+      renderTasks();
+    }
+
+    // Edit a task
+    function editTask(id) {
+      const task = tasks.find(t => t.id === id);
+      const newText = prompt('Edit your task:', task.text);
+      if (newText !== null) task.text = newText;
+      renderTasks();
+    }
+
+    // Delete a task
+    function deleteTask(id) {
+      tasks = tasks.filter(t => t.id !== id);
+      renderTasks();
+    }
+
+    // Draw tasks on screen
+    function renderTasks() {
+      taskList.innerHTML = '';
+
+      tasks.forEach(task => {
+        const div = document.createElement('div');
+        div.className = 'task' + (task.completed ? ' done' : '');
+
+        div.innerHTML = `
+          <div class="task-header">
+            <span onclick="toggleTask(${task.id})">${task.text}</span>
+            <div class="actions">
+              <button onclick="editTask(${task.id})">Edit</button>
+              <button class="delete" onclick="deleteTask(${task.id})">Delete</button>
+            </div>
+          </div>
+          ${task.date ? `<small> ${new Date(task.date).toLocaleString()}</small>` : ''}
+        `;
+
+        taskList.appendChild(div);
+      });
+    }
+  </script>
+</body>
+</html>
